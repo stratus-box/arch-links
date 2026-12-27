@@ -9,12 +9,12 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b0b'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M12 24c6-6 12 6 20 0s14-6 20 0' opacity='.55'/%3E%3Cpath d='M12 34c6-6 12 6 20 0s14-6 20 0' opacity='.8'/%3E%3Cpath d='M16 44c5-5 10 5 16 0s11-5 16 0'/%3E%3C/g%3E%3C/svg%3E">
 
   <!-- Шрифты лежат локально в папке fonts/ — внешние запросы не нужны -->
-  <link rel="stylesheet" href="fonts.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fonts.css?v=5">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
-  <!-- Живой фон: ночной город в расфокусе — боке-огни и световые полосы машин -->
+  <!-- Живой фон: размытый ночной город — силуэты домов с окнами и световые полосы машин -->
   <canvas id="bg" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
@@ -123,8 +123,8 @@
   </main>
 
   <!-- Аудио для фонового звука города (запасной проигрыватель и источник для Web Audio) -->
-  <audio id="cityAudio" src="audio/city.mp3" loop preload="auto"></audio>
+  <audio id="cityAudio" src="audio/city.mp3?v=5" loop preload="auto" playsinline></audio>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

@@ -363,7 +363,13 @@
   const STORE_KEY = 'archizoom-city-sound';
   const TEXT_OFF = 'звук города';
   const TEXT_ON = 'звук включён';
-  const VOLUME = 0.95;
+  const VOLUME = 1.0;
+  const FADE_IN = 1.2;
+
+  /* На iPhone звук из Web Audio глушится переключателем «без звука», если не включить режим playback */
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch (err) { /* старый браузер — ничего */ }
 
   const AC = window.AudioContext || window.webkitAudioContext;
 
@@ -377,6 +383,7 @@
   let on = false;       /* хочет ли пользователь слышать звук */
   let audible = false;  /* звучит ли он прямо сейчас */
   let armed = false;
+  let sleepTimer = 0;
 
   function setUi() {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -392,7 +399,11 @@
     master.gain.value = 0;
     master.connect(ac.destination);
     ac.addEventListener('statechange', function () {
-      if (ac.state === 'running' && on && buffer && !source) startBuffer();
+      if (ac.state !== 'running') return;
+      if (on && buffer) {
+        if (!source) startBuffer();
+        if (audible) disarm();
+      }
     });
   }
 
@@ -406,7 +417,10 @@
         buffer = buf;
         loaded = true;
         loading = false;
-        if (on && ac.state === 'running') startBuffer();
+        if (on) {
+          if (ac.state === 'running') startBuffer();
+          else arm(); /* файл готов, но контекст ещё спит — ждём действие пользователя */
+        }
       })
       .catch(function () {
         loading = false;
@@ -425,7 +439,7 @@
     const now = ac.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now);
-    master.gain.linearRampToValueAtTime(VOLUME, now + 2.4);
+    master.gain.linearRampToValueAtTime(VOLUME, now + FADE_IN);
     source.start(now);
     audible = true;
   }
@@ -489,7 +503,7 @@
   }
 
   /* Ожидание первого действия пользователя (клик, касание, клавиша, прокрутка) */
-  const GESTURES = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'];
+  const GESTURES = ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown', 'wheel', 'scroll'];
 
   function arm() {
     if (armed) return;
@@ -513,20 +527,22 @@
       if (audible) disarm();
       return;
     }
-    if (ac.state !== 'running') {
-      ac.resume().then(function () {
-        if (on && ac.state === 'running') {
-          if (buffer) startBuffer();
-          if (audible) disarm();
-        }
-      }).catch(function () { /* попробуем на следующем жесте */ });
-    } else if (buffer) {
-      startBuffer();
-      if (audible) disarm();
-    }
-  }
+    ensureContext();
+    if (!loaded && !loading) loadBuffer();
 
-  let sleepTimer = 0;
+    /* Важно для iOS/Android: запуск источника и resume() — синхронно внутри обработчика касания */
+    if (buffer) startBuffer();
+    const p = ac.resume();
+    if (p && p.then) {
+      p.then(function () {
+        if (on && ac.state === 'running' && buffer) {
+          if (!source) startBuffer();
+        }
+        if (audible && ac.state === 'running') disarm();
+      }).catch(function () { /* попробуем на следующем жесте */ });
+    }
+    if (buffer && ac.state === 'running') disarm();
+  }
 
   function toggle() {
     on = !on;
