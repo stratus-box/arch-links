@@ -1,0 +1,80 @@
+name: Sync from Freecode
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-freecode
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download published site
+        env:
+          SITE_URL: https://zumrad007-arch-links-haven.freecode.page/
+        run: |
+          set -euo pipefail
+          base="${SITE_URL%/}"
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/fonts"
+
+          curl -fsSL --retry 3 "$base/" -o "$tmp/index.html"
+
+          # Freecode добавляет на опубликованную страницу свой бейдж — вырезаем его
+          if grep -q '<div data-freecode-site-badge' "$tmp/index.html"; then
+            awk '/<div data-freecode-site-badge/{exit} {print}' "$tmp/index.html" > "$tmp/index.clean"
+            printf '</body>\n</html>\n' >> "$tmp/index.clean"
+            mv "$tmp/index.clean" "$tmp/index.html"
+          fi
+
+          # таблицы стилей и скрипты из index.html
+          for f in $(grep -oE '(href|src)="[^"#]+\.(css|js)"' "$tmp/index.html" | sed -E 's/^[a-z]+="([^"]+)"$/\1/' | grep -vE '^(https?:)?//' | sed 's|^/||' | sort -u || true); do
+            mkdir -p "$tmp/$(dirname "$f")"
+            curl -fsSL --retry 3 "$base/$f" -o "$tmp/$f"
+          done
+
+          # шрифты, на которые ссылается fonts.css
+          if [ -f "$tmp/fonts.css" ]; then
+            for f in $(grep -oE 'fonts/[A-Za-z0-9_.-]+\.woff2' "$tmp/fonts.css" | sort -u || true); do
+              curl -fsSL --retry 3 "$base/$f" -o "$tmp/$f"
+            done
+          fi
+
+          # проверка, что скачалась именно наша страница
+          grep -q "ArchiZoom" "$tmp/index.html"
+
+          # переносим скачанное в корень репозитория
+          (cd "$tmp" && find . -type f | sed 's|^\./||') | while read -r rel; do
+            mkdir -p "$(dirname "$rel")"
+            cp "$tmp/$rel" "$rel"
+          done
+
+          # убираем шрифты, на которые fonts.css больше не ссылается
+          if [ -f fonts.css ]; then
+            for f in fonts/*.woff2; do
+              [ -e "$f" ] || continue
+              grep -q "$f" fonts.css || rm -f "$f"
+            done
+          fi
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Изменений нет"
+          else
+            git commit -m "Sync site from Freecode"
+            git push
+          fi
