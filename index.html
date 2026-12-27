@@ -1,243 +1,120 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Поддержать проект — донат</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArchiZoom — соцсети в одном месте</title>
+  <meta name="description" content="ArchiZoom: все социальные сети и каналы в одном месте. Выбирай, где удобнее.">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b0b'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M12 24c6-6 12 6 20 0s14-6 20 0' opacity='.55'/%3E%3Cpath d='M12 34c6-6 12 6 20 0s14-6 20 0' opacity='.8'/%3E%3Cpath d='M16 44c5-5 10 5 16 0s11-5 16 0'/%3E%3C/g%3E%3C/svg%3E">
 
-<!-- Ссылка на отдельный CSS файл -->
-<link rel="stylesheet" href="style.css">
-
+  <!-- Шрифты лежат локально в папке fonts/ — внешние запросы не нужны -->
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="coins" id="coins" aria-hidden="true"></div>
-<div class="noise" aria-hidden="true"></div>
+  <!-- Живой фон: слоистые «облака» на canvas -->
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
 
-<main class="banner">
-  <svg class="stamp" viewBox="0 0 100 100" aria-hidden="true">
-    <defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
-    <text><textPath href="#circ">ПОДДЕРЖАТЬ ПРОЕКТ • СПАСИБО • ДОНАТ • </textPath></text>
-    <circle class="core" cx="50" cy="50" r="4"/>
-  </svg>
+  <main class="stage">
+    <article class="card">
 
-  <div class="b-head"><span class="dot"></span> donate · поддержка проекта</div>
+      <header class="profile">
+        <div class="avatar-wrap">
+          <svg class="avatar-ring" viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <path id="ringPath" d="M80,80 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0"/>
+            </defs>
+            <text><textPath href="#ringPath" startOffset="0">ARCHIZOOM · ARCHIZOOM · ARCHIZOOM · ARCHIZOOM · </textPath></text>
+          </svg>
 
-  <h1><span class="split">ОТПРАВИТЬ</span><br><span class="split gold">МОНЕТКУ</span> 🪙</h1>
-  <p class="sub">Три способа поддержать проект — <b>картой</b>, <b>криптой</b> или через <b>СБП</b>. Нажмите «скопировать» и переведите любую комфортную сумму.</p>
-
-  <div class="tabs" role="tablist">
-    <div class="glider" id="glider"></div>
-    <button class="tab active" data-tab="card" role="tab">💳 Карта</button>
-    <button class="tab" data-tab="crypto" role="tab">₿ Крипта</button>
-    <button class="tab" data-tab="sbp" role="tab">⚡ СБП</button>
-  </div>
-
-  <div class="panels">
-
-    <div class="panel active" id="p-card">
-      <div class="cc-wrap">
-        <div>
-          <div class="credit-card" id="ccard" title="Нажмите, чтобы скопировать номер карты">
-            <div class="cc-top"><span class="cc-chip"></span><span class="cc-brand">МИР • VISA</span></div>
-            <div class="cc-num mono" id="ccNum"></div>
-            <div class="cc-bottom"><span id="ccHolder"></span><span>debit · rub</span></div>
+          <!-- Аватар. Захочешь фото — замени блок .avatar на <img class="avatar" src="avatar.jpg" alt="ArchiZoom"> -->
+          <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+                <path d="M10 23c6-6 12 6 21 0s15-6 22 0" opacity=".5"/>
+                <path d="M10 33c6-6 12 6 21 0s15-6 22 0" opacity=".8"/>
+                <path d="M15 43c5-5 10 5 17 0s12-5 17 0"/>
+              </g>
+            </svg>
           </div>
-          <p class="cc-hint">↑ нажмите на карту или кнопку — номер скопируется</p>
+
+          <span class="status"><i aria-hidden="true"></i>на связи</span>
         </div>
-        <div class="cc-side">
-          <button class="copy" data-what="card">📋 Скопировать номер карты</button>
-          <p class="note">Перевод по номеру карты на имя <b id="ccName"></b>.<br>Комиссия — как за обычный перевод в вашем банке.</p>
-        </div>
-      </div>
-    </div>
 
-    <div class="panel" id="p-crypto">
-      <div class="duo">
-        <div class="addr-box">
-          <div class="chains" id="chains"></div>
-          <div class="addr" id="addrView" title=""></div>
-          <button class="copy" data-what="crypto">📋 Скопировать адрес</button>
-          <p class="note">Отправляйте монеты только в выбранной сети — иначе они потеряются.</p>
-        </div>
-        <div><div class="qr"><img id="qrCrypto" alt="QR-код криптоадреса"></div><p class="qr-cap">скан → кошелёк</p></div>
-      </div>
-    </div>
+        <h1 class="name">ArchiZoom</h1>
+        <p class="tagline">Всё интересное — в одном месте. Выбирай, где удобнее следить.</p>
+      </header>
 
-    <div class="panel" id="p-sbp">
-      <div class="duo">
-        <div class="addr-box">
-          <div class="phone-big" id="sbpPhone"></div>
-          <span class="bank-badge">🏦 банк: <b id="sbpBank"></b></span>
-          <button class="copy" data-what="sbp">📋 Скопировать номер телефона</button>
-          <p class="note">В приложении своего банка: «Перевод по СБП» → вставьте номер → готово, обычно без комиссии.</p>
-        </div>
-        <div><div class="qr"><img id="qrSbp" alt="QR-код номера СБП"></div><p class="qr-cap">скан → перевод</p></div>
-      </div>
-    </div>
-  </div>
+      <!-- Соцсети. Чтобы поменять ссылку — измени href у нужной кнопки. -->
+      <nav class="links" aria-label="Социальные сети">
 
-  <p class="thanks"><i class="heart">♥</i> Спасибо! Каждый донат делает проект живее — обнимаю каждого.</p>
+        <a class="social" style="--i:1" href="https://t.me/arhizoom" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.4 18.9 19c-.2 1-.8 1.3-1.6.8l-4.6-3.4-2.2 2.1c-.2.2-.5.5-.9.5l.3-4.7 8.5-7.7c.4-.3-.1-.5-.6-.2L7.3 13.2l-4.5-1.4c-1-.3-1-1 .2-1.5L20.5 3c.8-.3 1.6.2 1.4 1.4Z"/></svg>
+          </span>
+          <span class="social-name">Telegram</span>
+          <span class="social-note">канал</span>
+          <span class="social-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
 
-  <div class="ticker" aria-hidden="true">
-    <div class="tk" id="tk"></div>
-  </div>
-</main>
+        <a class="social" style="--i:2" href="https://www.youtube.com/@X8COM" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15.2V8.8l5.2 3.2L10 15.2Z"/></svg>
+          </span>
+          <span class="social-name">YouTube</span>
+          <span class="social-note">видео</span>
+          <span class="social-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
 
-<div class="toast" id="toast" role="status"></div>
+        <a class="social" style="--i:3" href="https://vk.ru/archizoom" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><text x="12" y="16.2" text-anchor="middle" font-family="'Golos Text',Arial,sans-serif" font-size="11.5" font-weight="800" fill="currentColor" letter-spacing="-.5">VK</text></svg>
+          </span>
+          <span class="social-name">ВКонтакте</span>
+          <span class="social-note">страница</span>
+          <span class="social-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
 
-<script>
-const CONFIG = {
-  name:   'A. FUZAIL',
-  ruName: 'Фузаил',
-  card: {
-    number: '4276 3800 2012 3522',
-  },
-  crypto: {
-    'USDT · TRC-20': 'TEg2eVeFPwpqoeBTTJkEB7TyvvPBNsEMje',
-    'BTC':           'bc1q7h8zc25qqvdwlam59rqrsxtfjvhqhd8vfs0tw0',
-    'TON':           'UQAx4aCgour5d041IkCr-JTrEYJvv43c8ndbCMAliCnq7EUz',
-  },
-  sbp: {
-    phone: '+7 900 000-00-00',
-    bank:  'Сбер',
-  },
-};
+        <a class="social" style="--i:4" href="https://www.instagram.com/x8com" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.4"/>
+              <circle cx="12" cy="12" r="4.1"/>
+              <circle cx="17.3" cy="6.8" r="1.15" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="social-name">Instagram</span>
+          <span class="social-note">фото</span>
+          <span class="social-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePtr = matchMedia('(pointer: fine)').matches;
+      </nav>
 
-document.getElementById('ccNum').textContent = CONFIG.card.number;
-document.getElementById('ccHolder').textContent = CONFIG.name;
-document.getElementById('ccName').textContent = CONFIG.ruName;
-document.getElementById('sbpPhone').textContent = CONFIG.sbp.phone;
-document.getElementById('sbpBank').textContent = CONFIG.sbp.bank;
-document.getElementById('qrSbp').src =
-  'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' +
-  encodeURIComponent(CONFIG.sbp.phone.replace(/\s/g,''));
+      <footer class="card-foot">
+        <span class="foot-name">© 2026 ArchiZoom</span>
+        <button class="copy" id="copyBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/>
+            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>
+          </svg>
+          <span id="copyLabel" aria-live="polite">Скопировать ссылку</span>
+        </button>
+      </footer>
 
-const chainsBox = document.getElementById('chains');
-let currentAddr = '';
-Object.keys(CONFIG.crypto).forEach((key, i) => {
-  const b = document.createElement('button');
-  b.className = 'chain' + (i === 0 ? ' active' : '');
-  b.textContent = key;
-  b.addEventListener('click', () => {
-    chainsBox.querySelectorAll('.chain').forEach(c => c.classList.remove('active'));
-    b.classList.add('active'); setAddr(CONFIG.crypto[key]);
-  });
-  chainsBox.appendChild(b);
-  if (i === 0) setAddr(CONFIG.crypto[key]);
-});
-function setAddr(a){
-  currentAddr = a;
-  const v = document.getElementById('addrView');
-  v.textContent = a; v.title = a;
-  document.getElementById('qrCrypto').src =
-    'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(a);
-}
+    </article>
+  </main>
 
-document.querySelectorAll('.split').forEach(word => {
-  const t = word.textContent; word.textContent = '';
-  [...t].forEach((ch, i) => {
-    const s = document.createElement('span');
-    s.className = 'lt'; s.style.setProperty('--d', (i * 0.045) + 's');
-    s.textContent = ch; word.appendChild(s);
-  });
-});
-
-const tabs = document.querySelectorAll('.tab'),
-      glider = document.getElementById('glider');
-function moveGlider(btn){
-  glider.style.left = btn.offsetLeft + 'px';
-  glider.style.width = btn.offsetWidth + 'px';
-}
-tabs.forEach(btn => btn.addEventListener('click', () => {
-  tabs.forEach(t => t.classList.remove('active'));
-  btn.classList.add('active'); moveGlider(btn);
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.getElementById('p-' + btn.dataset.tab).classList.add('active');
-}));
-addEventListener('load', () => moveGlider(document.querySelector('.tab.active')));
-addEventListener('resize', () => moveGlider(document.querySelector('.tab.active')));
-
-const ccard = document.getElementById('ccard');
-if (finePtr && !reduced){
-  ccard.addEventListener('mousemove', e => {
-    const r = ccard.getBoundingClientRect(),
-          x = (e.clientX - r.left)/r.width - .5,
-          y = (e.clientY - r.top)/r.height - .5;
-    ccard.style.transform = `perspective(800px) rotateY(${x*14}deg) rotateX(${-y*12}deg)`;
-  });
-  ccard.addEventListener('mouseleave', () => ccard.style.transform = '');
-}
-
-const labels = { card:'Номер карты', crypto:'Криптоадрес', sbp:'Номер СБП' };
-function getValue(what){
-  if (what === 'card')   return CONFIG.card.number.replace(/\s/g,'');
-  if (what === 'crypto') return currentAddr;
-  return CONFIG.sbp.phone;
-}
-document.querySelectorAll('[data-what]').forEach(btn => {
-  btn.addEventListener('click', async () => {
-    const val = getValue(btn.dataset.what);
-    try { await navigator.clipboard.writeText(val); }
-    catch(e){
-      const ta = document.createElement('textarea'); ta.value = val;
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-    }
-    toast('Скопировано ✓ ' + labels[btn.dataset.what]);
-    confetti(btn);
-    const old = btn.textContent;
-    btn.textContent = '✓ Скопировано!';
-    setTimeout(() => btn.textContent = old, 1600);
-  });
-});
-ccard.addEventListener('click', () => document.querySelector('[data-what="card"]').click());
-
-let tt;
-function toast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200);
-}
-function confetti(el){
-  if (reduced) return;
-  const r = el.getBoundingClientRect(),
-        cx = r.left + r.width/2, cy = r.top + r.height/2,
-        colors = ['#F2B33D','#FFDA7E','#F4EDDE','#FF5D4D'];
-  for (let i = 0; i < 16; i++){
-    const p = document.createElement('i'); p.className = 'cf';
-    p.style.cssText = `left:${cx}px;top:${cy}px;background:${colors[i%4]}`;
-    document.body.appendChild(p);
-    const a = Math.random()*Math.PI*2, d = 60 + Math.random()*90;
-    p.animate([
-      { transform:'translate(0,0) rotate(0deg)', opacity:1 },
-      { transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d - 40}px) rotate(${Math.random()*520-260}deg)`, opacity:0 }
-    ], { duration: 700 + Math.random()*400, easing:'cubic-bezier(.2,.7,.3,1)' })
-     .onfinish = () => p.remove();
-  }
-}
-
-if (!reduced){
-  const box = document.getElementById('coins'), sym = ['₽','₿','$','✦','€','♥'];
-  for (let i = 0; i < 14; i++){
-    const c = document.createElement('span'); c.className = 'coin';
-    const s = 14 + Math.random()*22;
-    c.style.cssText = `left:${Math.random()*100}%;width:${s}px;height:${s}px;font-size:${s*.55}px;` +
-      `animation-duration:${9 + Math.random()*10}s;animation-delay:${-Math.random()*14}s`;
-    c.textContent = sym[i % sym.length];
-    box.appendChild(c);
-  }
-}
-
-const items = ['спасибо за поддержку','каждый донат на вес золота','вы лучшие','монетка к монетке'];
-document.getElementById('tk').innerHTML =
-  Array(2).fill(items.map(t => `<span>✦ ${t}</span>`).join('')).join('');
-</script>
+  <script src="app.js"></script>
 </body>
 </html>
