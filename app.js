@@ -363,7 +363,7 @@
   const STORE_KEY = 'archizoom-city-sound';
   const TEXT_OFF = 'звук города';
   const TEXT_ON = 'звук включён';
-  const VOLUME = 1.0;
+  const VOLUME = 0.95;
   const FADE_IN = 1.2;
 
   /* На iPhone звук из Web Audio глушится переключателем «без звука», если не включить режим playback */
