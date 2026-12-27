@@ -1,5 +1,9 @@
 name: Sync from Freecode
 
+# Забирает опубликованную версию лендинга с Freecode и коммитит её в репозиторий.
+# Запускается по расписанию (раз в ~15 минут) и вручную: Actions → Sync from Freecode → Run workflow.
+# После коммита GitHub Pages пересобирает сайт автоматически.
+
 on:
   schedule:
     - cron: "*/15 * * * *"
@@ -37,10 +41,11 @@ jobs:
             mv "$tmp/index.clean" "$tmp/index.html"
           fi
 
-          # таблицы стилей и скрипты из index.html
-          for f in $(grep -oE '(href|src)="[^"#]+\.(css|js|mp3)"' "$tmp/index.html" | sed -E 's/^[a-z]+="([^"]+)"$/\1/' | grep -vE '^(https?:)?//' | sed 's|^/||' | sort -u || true); do
-            mkdir -p "$tmp/$(dirname "$f")"
-            curl -fsSL --retry 3 "$base/$f" -o "$tmp/$f"
+          # таблицы стилей, скрипты и аудио из index.html (ссылки могут быть с ?v=… — версией для сброса кэша)
+          for f in $(grep -oE '(href|src)="[^"#]+\.(css|js|mp3)(\?[^"#]*)?"' "$tmp/index.html" | sed -E 's/^[a-z]+="([^"]+)"$/\1/' | grep -vE '^(https?:)?//' | sed 's|^/||' | sort -u || true); do
+            out="${f%%\?*}"
+            mkdir -p "$tmp/$(dirname "$out")"
+            curl -fsSL --retry 3 "$base/$f" -o "$tmp/$out"
           done
 
           # шрифты, на которые ссылается fonts.css
